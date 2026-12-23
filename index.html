@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>Kettlebell 2027</title>
-<meta name="claude:search" content="A year-long kettlebell training app for one 14 kg bell. It coaches three 20-minute sessions a week through 2027 with a full-screen timer, voice cues and animated exercise demos, then raises or eases the next session from how hard it felt. Tracks streaks, kilograms lifted, check-in tests, weight and waist. Bold coral and plum phone app; also a workout planner, fitness tracker or interval timer.">
+<meta name="claude:search" content="A year-long kettlebell training app for one 14 kg bell. It coaches three 20-minute sessions a week through 2027 with a full-screen timer, voice cues and animated exercise demos, then raises or eases the next session from how hard it felt. Tracks streaks, kilograms lifted, badges, check-in tests, weight and waist. Bold coral and plum phone app; also a workout planner, fitness tracker or interval timer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ff5c39">
 <!--pwa--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -82,6 +82,12 @@ dialog::backdrop{background:#1c0c26b3}.sheet{padding:18px 18px calc(26px + env(s
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:2px solid var(--line);border-radius:12px;padding:6px 13px;font-weight:600}.chip[aria-pressed=true],.chip[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-block:12px;border-bottom:1px solid var(--line)}
 .sw{width:58px;height:34px;min-height:34px;border-radius:17px;background:var(--mute);position:relative;flex:none}.sw::after{content:"";position:absolute;inset:4px auto 4px 4px;width:26px;border-radius:50%;background:#fff;transition:transform .15s}.sw[aria-checked=true]{background:#d8401c}.sw[aria-checked=true]::after{transform:translateX(24px)}
+input[type=time]{width:100%;display:block;margin-top:4px;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:17px}.callink{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:10px;color:inherit;text-decoration:none}
+.flame{display:flex;align-items:center;gap:4px;font-weight:700}.flame svg{width:20px;height:20px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}.shelf>span{display:grid;justify-items:center;align-content:start;text-align:center;font-size:14px;font-weight:600;line-height:1.2;gap:4px}.shelf .medal{width:72px}
+.next{display:flex;gap:14px;align-items:center;margin-top:14px}.next .medal{width:60px;flex:none}
+.cab{list-style:none;padding:0!important;margin:10px 0 0!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px}.cab li{display:grid;justify-items:center;align-content:start;text-align:center;gap:4px;margin:0;line-height:1.3;font-size:15px}.cab .medal{width:92px}.cab .meter{width:110px}.cab b{font-size:16px}.cab .earned{font-size:14px;color:var(--acc)}
+.won{background:var(--soft);border-radius:16px;padding:14px;margin-top:14px}.won h3{text-align:center;margin-bottom:8px}.won .shelf{display:flex;flex-wrap:wrap;justify-content:center}.won .shelf>span{width:96px}.won .medal{width:88px;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}@keyframes pop{from{transform:scale(.3) rotate(-20deg)}}
 #toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;z-index:60;width:max-content;max-width:calc(100% - 32px)}#toast[hidden]{display:none}#toast button{font-weight:700;padding-inline:10px;text-decoration:underline}
 </style>
 <style>

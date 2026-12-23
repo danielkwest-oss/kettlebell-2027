@@ -100,7 +100,7 @@ const isLight = w => w % 4 === 0;
 const slotKind = (w, slot) => slot === 'C' && isLight(w) ? 'test' : slot;
 const SLOT_NAME = { A: 'Strength', B: 'Swing intervals', C: 'Full body and core', test: 'Check-in test' };
 
-const DEFAULTS = { kind: 'settings', days: [1, 3, 5], kg: 14, dbpress: false, avoid: [], off: [], voice: true, beeps: true };
+const DEFAULTS = { kind: 'settings', days: [1, 3, 5], kg: 14, dbpress: false, avoid: [], off: [], voice: true, beeps: true, remind: true, time: '18:00' };
 
 // Swap out anything on the avoid list, or that would repeat a move already in the session.
 function resolve(k, st, used) {
@@ -229,4 +229,56 @@ function streak(logs, st, today) {
   }
   cur = run; return { cur, best };
 }
-if (typeof module !== 'undefined') module.exports = { START, WEEKS, EX, BLOCKS, DEFAULTS, levels, buildSession, tally, streak, addDays, weekOf, weekStart, iso, day, dose, topRung, isLight, daysBetween, rung, doseText, slotKind, isSide, LADDER };
+// Badges: [id, family, mark on the medal, name, how, measure, target]. Everything is worked out from the saved sessions.
+const BADGES = [
+  ['w2', 'streak', '2', 'Off the mark', 'Two weeks in a row with two or more sessions.', 'best', 2],
+  ['w4', 'streak', '4', 'Four-week streak', 'Keep it going for four weeks.', 'best', 4],
+  ['w8', 'streak', '8', 'Eight-week streak', 'Keep it going for eight weeks.', 'best', 8],
+  ['w12', 'streak', '12', 'Twelve-week streak', 'Keep it going for twelve weeks.', 'best', 12],
+  ['w26', 'streak', '26', 'Half-year streak', 'Keep it going for 26 weeks.', 'best', 26],
+  ['w52', 'streak', '52', 'All-year streak', 'Every week of 2027.', 'best', 52],
+  ['s1', 'total', '1', 'First session', 'Finish your first session.', 'sessions', 1],
+  ['s10', 'total', '10', 'Ten sessions', 'Finish 10 sessions.', 'sessions', 10],
+  ['s50', 'total', '50', 'Fifty sessions', 'Finish 50 sessions.', 'sessions', 50],
+  ['s100', 'total', '100', 'One hundred sessions', 'Finish 100 sessions.', 'sessions', 100],
+  ['s156', 'total', '156', 'The full plan', 'Finish 156 sessions, a whole year of three a week.', 'sessions', 156],
+  ['full1', 'extra', '3/3', 'Full week', 'Do all three sessions in one week.', 'full', 1],
+  ['full10', 'extra', '×10', 'Ten full weeks', 'Do all three sessions in ten different weeks.', 'full', 10],
+  ['kg10', 'total', '10t', 'Ten tonnes', 'Lift 10,000 kg in total.', 'kg', 10000],
+  ['kg100', 'total', '100t', 'One hundred tonnes', 'Lift 100,000 kg in total.', 'kg', 100000],
+  ['kg200', 'total', '200t', 'Two hundred tonnes', 'Lift 200,000 kg in total.', 'kg', 200000],
+  ['sw1', 'total', '1k', 'One thousand swings', 'Do 1,000 swings in total.', 'swings', 1000],
+  ['sw5', 'total', '5k', 'Five thousand swings', 'Do 5,000 swings in total.', 'swings', 5000],
+  ['test1', 'extra', 'tick', 'First check-in', 'Finish your first check-in test.', 'tests', 1],
+  ['pb', 'extra', 'up', 'Personal best', 'Beat your first result in any check-in test.', 'pb', 1],
+  ['back', 'extra', 'back', 'Comeback', 'Train again after two weeks or more away.', 'back', 1],
+];
+// Walk through the sessions in date order, noting the day each badge was first earned.
+function badges(logs, st) {
+  const runs = logs.filter(l => l.kind === 'session').sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.at || 0) - (b.at || 0));
+  const v = { best: 0, sessions: 0, full: 0, kg: 0, swings: 0, tests: 0, pb: 0, back: 0 }, got = {}, wk = {}, first = {}; let prev = null;
+  runs.forEach((l, i) => {
+    v.sessions++; v.kg += l.vol || 0; v.swings += l.swings || 0;
+    if (!l.practice) {
+      const w = weekOf(l.date); (wk[w] ||= new Set()).add(l.slot); v.full = Object.values(wk).filter(x => x.size === 3).length;
+      v.best = streak(runs.slice(0, i + 1), st, l.date).best;
+      if (prev && daysBetween(prev, l.date) >= 14) v.back = 1; prev = l.date;
+    }
+    if (l.bench && Object.keys(l.bench).length) { v.tests++; for (const k in l.bench) if (first[k] === undefined) first[k] = l.bench[k]; else if (l.bench[k] > first[k]) v.pb = 1; }
+    for (const b of BADGES) if (!got[b[0]] && v[b[5]] >= b[6]) got[b[0]] = l.date;
+  });
+  return { v, got, all: BADGES.map(b => ({ id: b[0], fam: b[1], mark: b[2], name: b[3], how: b[4], now: Math.min(b[6], v[b[5]]), of: b[6], date: got[b[0]] || null })) };
+}
+
+// Planned sessions still to do from today, for reminders. Skips done sessions, weeks off, and today once you've trained.
+function upcoming(logs, st, today, days = 60) {
+  const out = [], did = logs.some(l => l.kind === 'session' && l.date === today && !l.practice);
+  for (let n = 0; n <= days; n++) {
+    const d = addDays(today, n), w = weekOf(d), i = st.days.indexOf(day(d).getDay());
+    if (i < 0 || w < 1 || w > WEEKS || st.off.includes(w) || (n === 0 && did)) continue;
+    const slot = 'ABC'[i]; if (logs.some(l => l.kind === 'session' && !l.practice && l.week === w && l.slot === slot && l.date >= weekStart(w))) continue;
+    out.push({ d, t: SLOT_NAME[slotKind(w, slot)] });
+  }
+  return out;
+}
+if (typeof module !== 'undefined') module.exports = { START, WEEKS, EX, BLOCKS, DEFAULTS, levels, buildSession, tally, streak, addDays, weekOf, weekStart, iso, day, dose, topRung, isLight, daysBetween, rung, doseText, slotKind, isSide, LADDER, badges, BADGES, upcoming };
