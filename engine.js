@@ -31,6 +31,8 @@ const EX = {
     cues: ['Roll to your side to pick up the bell with both hands', 'Forearm vertical, wrist straight', 'Press up, then lower until your upper arm rests on the floor'], avoid: 'Letting your elbow flare straight out to the side' },
   pushup: { name: 'Push-up', type: 'reps', bell: 0, group: 'Push', alt: ['floorpress'], since: 1,
     cues: ['Straight line from head to heels', 'Elbows angled back, not straight out', 'Too hard? Put your hands on a sofa or sturdy chair'], avoid: 'Hips sagging' },
+  halo: { name: 'Kneeling halo', type: 'side', way: true, unit: 'circles', bell: 0, load: 1, group: 'Push', alt: ['march', 'birddog', 'plank'], since: 1,
+    cues: ['Kneel tall and hold the bell upside down by its horns', 'Circle it slowly around your head, close to your ears', 'Squeeze your glutes and keep your ribs down'], avoid: 'Arching your back or ducking your head. If your shoulders pinch, stop and swap it' },
   dbpress: { name: 'Seated dumbbell press', type: 'reps', bell: 'db', group: 'Push', alt: ['floorpress', 'pushup'], since: 1,
     cues: ['Sit tall with both 5 kg dumbbells at your shoulders', 'Press up and slightly in', 'Check your ceiling clearance first'], avoid: 'Arching your lower back' },
   bridge: { name: 'Weighted glute bridge', type: 'reps', bell: 1, group: 'Hinge', alt: ['deadlift'], since: 1,
@@ -65,35 +67,36 @@ const LADDER = {
   reps: [...seq(8, 14).map(r => ({ reps: r, sec: 3, tempo: '' })), ...seq(8, 12).map(r => ({ reps: r, sec: 4.5, tempo: '3 seconds down' })), ...seq(7, 10).map(r => ({ reps: r, sec: 5.5, tempo: '3 seconds down, 1 second pause' }))],
   side: [...seq(6, 11).map(r => ({ reps: r, sec: 3, tempo: '' })), ...seq(5, 8).map(r => ({ reps: r, sec: 4.5, tempo: '3 seconds down' })), ...seq(4, 6).map(r => ({ reps: r, sec: 5.5, tempo: '3 seconds down, 1 second pause' }))],
   clean: seq(5, 12).map(r => ({ reps: r, sec: 2.8, tempo: '' })),
+  halo: [...seq(3, 8).map(r => ({ reps: r, sec: 4, tempo: '' })), ...seq(5, 7).map(r => ({ reps: r, sec: 5, tempo: 'Slower, 5 seconds a circle' }))],
   hold: seq(20, 50, 3).map(s => ({ secs: s, tempo: '' })),
   holdside: seq(15, 33, 2).map(s => ({ secs: s, tempo: '' })),
   swing: [...seq(8, 20).map(r => ({ reps: r, sec: 1.5, every: 60, tempo: '' })), ...seq(13, 17).map(r => ({ reps: r, sec: 1.5, every: 45, tempo: '' }))],
 };
-const ladder = k => LADDER[k === 'clean' ? 'clean' : EX[k].type];
+const ladder = k => LADDER[k === 'clean' || k === 'halo' ? k : EX[k].type];
 const topRung = k => ladder(k).length - 1;
 const rung = lvl => Math.floor(lvl + 1e-6);
 const dose = (k, lvl) => ladder(k)[Math.max(0, Math.min(topRung(k), rung(lvl)))];
 const isSide = k => /side/.test(EX[k].type);
 function doseText(k, d) {
-  const n = d.secs ? d.secs + ' s' : d.reps + ' reps';
-  return n + (isSide(k) ? ' each side' : '');
+  const n = d.secs ? d.secs + ' s' : d.reps + ' ' + (EX[k].unit || 'reps');
+  return n + (isSide(k) ? EX[k].way ? ' each way' : ' each side' : '');
 }
 
 // --- The plan. 13 blocks of 4 weeks; every fourth week is lighter and ends with a check-in test.
 const BLOCKS = [
-  ['Groundwork', ['squat', 'row', 'floorpress', 'deadbug'], ['deadlift', 'bridge', 'pushup', 'march'], ['squat', 'plank']],
+  ['Groundwork', ['squat', 'row', 'floorpress', 'deadbug'], ['deadlift', 'halo', 'bridge', 'pushup'], ['squat', 'plank']],
   ['Add the lunge', ['squat', 'row', 'floorpress', 'plank'], ['deadlift', 'lunge', 'pushup', 'march'], ['bridge', 'birddog']],
-  ['Steady build', ['squat', 'row', 'floorpress', 'sideplank'], ['deadlift', 'lunge', 'pushup', 'deadbug'], ['squat', 'plank']],
+  ['Steady build', ['squat', 'row', 'floorpress', 'sideplank'], ['deadlift', 'halo', 'lunge', 'pushup'], ['squat', 'plank']],
   ['One leg at a time', ['squat', 'row', 'floorpress', 'march'], ['sldl', 'lunge', 'pushup', 'plank'], ['bridge', 'deadbug']],
-  ['Learn the clean', ['squat', 'row', 'floorpress', 'plank'], ['clean', 'lunge', 'pushup', 'sideplank'], ['deadlift', 'birddog']],
+  ['Learn the clean', ['squat', 'row', 'floorpress', 'plank'], ['clean', 'halo', 'lunge', 'pushup'], ['deadlift', 'birddog']],
   ['Halfway strong', ['squat', 'row', 'floorpress', 'deadbug'], ['clean', 'sldl', 'pushup', 'march'], ['squat', 'plank']],
-  ['One-arm power', ['squat', 'row', 'floorpress', 'sideplank'], ['clean', 'lunge', 'pushup', 'plank'], ['bridge', 'deadbug']],
+  ['One-arm power', ['squat', 'row', 'floorpress', 'sideplank'], ['clean', 'halo', 'lunge', 'pushup'], ['bridge', 'deadbug']],
   ['Summer engine', ['squat', 'row', 'floorpress', 'march'], ['clean', 'sldl', 'pushup', 'deadbug'], ['squat', 'plank']],
-  ['Slow and strong', ['squat', 'row', 'floorpress', 'plank'], ['deadlift', 'lunge', 'pushup', 'sideplank'], ['bridge', 'birddog']],
+  ['Slow and strong', ['squat', 'row', 'floorpress', 'plank'], ['deadlift', 'halo', 'lunge', 'pushup'], ['bridge', 'birddog']],
   ['Back to routine', ['squat', 'row', 'floorpress', 'deadbug'], ['clean', 'sldl', 'pushup', 'march'], ['squat', 'plank']],
-  ['Control', ['squat', 'row', 'floorpress', 'sideplank'], ['clean', 'lunge', 'pushup', 'plank'], ['bridge', 'deadbug']],
+  ['Control', ['squat', 'row', 'floorpress', 'sideplank'], ['clean', 'halo', 'lunge', 'pushup'], ['bridge', 'deadbug']],
   ['Winter build', ['squat', 'row', 'floorpress', 'march'], ['clean', 'sldl', 'pushup', 'deadbug'], ['squat', 'plank']],
-  ['Finish the year', ['squat', 'row', 'floorpress', 'plank'], ['clean', 'lunge', 'pushup', 'sideplank'], ['deadlift', 'birddog']],
+  ['Finish the year', ['squat', 'row', 'floorpress', 'plank'], ['clean', 'halo', 'lunge', 'pushup'], ['deadlift', 'birddog']],
 ];
 const blockOf = w => Math.min(12, Math.floor((w - 1) / 4));
 const isLight = w => w % 4 === 0;

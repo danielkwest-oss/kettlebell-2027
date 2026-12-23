@@ -184,7 +184,7 @@ function progress() {
   const T = [['swings', 'Swings in 5 min', 'swings'], ['pushups', 'Push-ups in 1 min', 'push-ups'], ['plank', 'Plank hold', 'seconds']];
   view.innerHTML = `<div class="wrap head"><div class="top2"><h1>Progress</h1>${gear}</div></div>
   <div class="stats"><div><span class="num">${k.cur}</span>week streak${k.best > k.cur ? `, best ${k.best}` : ''}</div><div><span class="num">${all.length}</span>session${all.length === 1 ? '' : 's'} done</div><div><span class="num">${num(all.reduce((n, l) => n + (l.vol || 0), 0))}</span>kg lifted</div><div><span class="num">${num(all.reduce((n, l) => n + (l.swings || 0), 0))}</span>swings</div></div>
-  <div class="wrap"><p class="mute" style="margin-top:8px;font-size:14px">Estimate: planned reps × bell weight for every set you finish. Push-ups, planks and marches don't count towards kg.</p>
+  <div class="wrap"><p class="mute" style="margin-top:8px;font-size:14px">Estimate: planned reps × bell weight for every set you finish. Push-ups, planks, marches and halos don't count towards kg.</p>
   <section><h2>Badges</h2>${(() => { const B = badges(all, S).all, got = B.filter(b => b.date).sort((a, b) => a.date < b.date ? 1 : -1), nx = byClose(B)[0]; return `${got.length ? `<div class="shelf">${got.slice(0, 4).map(b => `<span>${medal(b)}<span>${b.name}</span></span>`).join('')}</div>` : ''}${nx ? `<div class="next">${medal(nx)}<div class="grow"><b>Next: ${nx.name}</b>${closest(nx)}</div></div>` : ''}<button class="btn" style="margin-top:12px" data-act="cabinet">Badge cabinet, ${got.length} of ${B.length}</button>`; })()}</section>
   <section><h2>Kilograms lifted each week</h2>${wk.some(v => v > 0) ? `<div class="bars" role="img" aria-label="Kilograms lifted by week, most ${num(mx)} kg">${wk.slice(1).map(v => `<i class="${v ? '' : 'z'}" style="height:${v / mx * 100}%"></i>`).join('')}</div><div class="axis"><span>Week 1</span><span>Best week ${num(mx)} kg</span><span>Week ${span}</span></div>` : '<p class="note">Your first session of 2027 puts the first bar here.</p>'}</section>
   <section><h2>Check-in tests</h2>${tests.length ? T.map(([f, n, u]) => { const v = tests.map(l => l.bench[f]).filter(x => x > 0); return v.length ? `<div class="mini"><div><span class="num">${v.at(-1)}</span><br><span class="mute">${change(v)}</span></div><div><b>${n}</b>${line(v, u)}</div></div>` : ''; }).join('') : `<p class="note">The first one is in week 4, on ${fmt(slotDay(4, 2), { day: 'numeric', month: 'long' })}. After that you repeat it every four weeks.</p>`}</section>
@@ -255,32 +255,33 @@ function begin(saved) {
 }
 const sayAfter = t => { clearTimeout(sayT); if (R.rang) sayT = setTimeout(() => R?.run && say(t), 650); else say(t); };
 const step = () => R.S.steps[R.i], after = () => R.S.steps.slice(R.i + 1).find(s => s.type === 'work' || s.type === 'test' || s.type === 'cool');
-const what = s => s.type === 'work' ? `${EX[s.ex].name}, ${s.reps ? s.reps + ' reps' : s.secs + ' seconds'}${s.side ? `, ${s.side} ${isSide(s.ex) || s.ex === 'swing1' ? 'side' : ''}` : ''}` : s.name;
+const sideName = s => EX[s.ex].way ? 'to the ' + s.side : s.side + ' side';
+const what = s => s.type === 'work' ? `${EX[s.ex].name}, ${s.reps ? s.reps + ' ' + (EX[s.ex].unit || 'reps') : s.secs + ' seconds'}${s.side ? ', ' + sideName(s) : ''}` : s.name;
 function show(first) {
   const s = step(), n = after(), p = $('player'), isW = s.type === 'work' || s.type === 'test';
   R.el = 0; R.beeped = 0;
   p.className = isW ? 'work' : s.type === 'warm' ? 'warm' : s.type === 'cool' ? 'cool' : 'rest onplum';
   const tgt = s.type === 'rest' || s.type === 'switch' ? (s.type === 'switch' ? R.S.steps[R.i + 1] : n) : s, fig = tgt?.fig || tgt?.ex || 'swing';
   $('pfig').innerHTML = figureSvg(fig, '');
-  $('pname').textContent = s.type === 'rest' ? 'Rest' : s.type === 'switch' ? 'Switch sides' : s.type === 'work' ? EX[s.ex].name : s.name;
-  $('psub').textContent = s.type === 'rest' ? (n ? `Next: ${what(n)}` : '') : s.type === 'switch' ? 'Right side next' : [s.side && (s.side === 'left' ? 'Left side' : 'Right side'), s.tempo].filter(Boolean).join('. ');
+  $('pname').textContent = s.type === 'rest' ? 'Rest' : s.type === 'switch' ? EX[s.ex].way ? 'Switch direction' : 'Switch sides' : s.type === 'work' ? EX[s.ex].name : s.name;
+  $('psub').textContent = s.type === 'rest' ? (n ? `Next: ${what(n)}` : '') : s.type === 'switch' ? EX[s.ex].way ? 'To the right next' : 'Right side next' : [s.side && sideName(s).replace(/^./, c => c.toUpperCase()), s.tempo].filter(Boolean).join('. ');
   $('pround').textContent = s.round ? `Round ${s.round} of ${s.rounds}` : { warm: 'Warm-up', cool: 'Cool-down', test: 'Check-in' }[s.type] || '';
   const cueOf = x => x?.cue || (x?.ex ? EX[x.ex].cues[((x.round || 1) - 1) % EX[x.ex].cues.length] : '');
   $('pcue').textContent = lockBad && R.i === 0 ? "Your phone may dim its screen. If it does, set a longer screen timeout." : s.note || cueOf(tgt);
   $('pmain').textContent = s.stop ? 'Stop' : 'Pause'; $('pmain').dataset.act = s.stop ? 'stop' : 'pause';
   $('pskip').textContent = isW ? 'Done' : 'Skip';
-  const side = s.side ? `, ${s.side} side` : '';
+  const side = s.side ? ', ' + sideName(s) : '';
   if (first) say(`${R.i ? 'Carrying on' : "Let's go"}. ${s.type === 'rest' ? 'Rest' : s.name || what(s)}.`);
   else if (s.type === 'warm' || s.type === 'cool') sayAfter(`${s.name}. ${s.cue}`);
   else if (s.type === 'rest') { if (s.secs >= 12 && n) sayAfter(`${s.note || 'Rest'}. Next, ${what(n)}.${(n.round || 1) === 1 && s.secs > 14 && n.type === 'work' ? ' ' + EX[n.ex].cues[0] + '.' : ''}`); }
-  else if (s.type === 'switch') sayAfter('Switch sides');
+  else if (s.type === 'switch') sayAfter(EX[s.ex].way ? 'Switch direction' : 'Switch sides');
   else { beep(1175, 350, .5); buzz(200); if (s.type === 'test') say(`${s.name}. Go!`); else if (R.S.steps[R.i - 1]?.type !== 'rest' || R.S.steps[R.i - 1].secs < 12) say(EX[s.ex].name + side); else say('Go'); }
   R.rang = false; saveRun(); paint();
 }
 function paint() {
   const s = step(), left = Math.max(0, Math.ceil(s.secs - R.el)), S = R.S.steps;
   $('pclock').textContent = s.stop ? Math.floor(R.el) : left > 99 ? mmss(left) : left;
-  $('preps').textContent = s.type === 'work' && s.reps ? `Rep ${Math.min(s.reps, Math.floor(R.el / s.secs * s.reps) + 1)} of ${s.reps}` : s.type === 'work' ? 'Hold steady' : '';
+  $('preps').textContent = s.type === 'work' && s.reps ? `${EX[s.ex].unit ? 'Circle' : 'Rep'} ${Math.min(s.reps, Math.floor(R.el / s.secs * s.reps) + 1)} of ${s.reps}` : s.type === 'work' ? 'Hold steady' : '';
   let tot = 0, gone = 0; S.forEach((x, i) => { tot += x.secs; if (i < R.i) gone += x.secs; }); gone += Math.min(R.el, s.secs);
   $('pbar').style.width = gone / tot * 100 + '%'; $('pleft').textContent = mmss(Math.round(tot - gone));
 }
@@ -394,6 +395,7 @@ function draw(t) {
   document.querySelectorAll(go ? '#pfig [data-fig]' : sheet.open ? '#sheet [data-fig]' : '#view [data-fig]').forEach(s => {
     if (calm && !go && !sheet.open || go && !R.run) return; const id = s.dataset.fig; let ph = t / MOVES[id].ms;
     if (go && step().type === 'work' && step().reps && !['deadbug', 'birddog'].includes(id)) ph = R.el / (step().secs / step().reps);
+    if (go && EX[id]?.way && step().side === 'right') ph = 1 - ph % 1;
     if (s.getBoundingClientRect().bottom > 0) s.innerHTML = figureParts(id, ph % 1);
   });
 }
