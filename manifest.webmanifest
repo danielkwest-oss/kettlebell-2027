@@ -1,0 +1,20 @@
+{
+  "name": "Kettlebell 2027",
+  "short_name": "Kettlebell",
+  "description": "A year of guided 20-minute kettlebell sessions with one 14 kg bell.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ff5c39",
+  "theme_color": "#ff5c39",
+  "lang": "en-GB",
+  "categories": ["fitness", "health"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
