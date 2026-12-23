@@ -94,7 +94,7 @@ const doseLine = m => `${m.sets} × ${doseText(m.ex, m.d)}${m.every ? `, every $
 /* ---------- Badges: kettlebell-shaped medals ---------- */
 const MARK = { tick: 'M38 63l9 9 16-18', up: 'M50 76V52M39 62l11-11 11 11', back: 'M63 73a15 15 0 1 0-24-6M36 56l3 12 12-3' };
 function medal(b) {
-  const g = !!b.date, C = { streak: ['#ff5c39', '#2b1238'], total: ['#2b1238', '#fff'], extra: ['#ffc24b', '#2b1238'] }[b.fam], n = b.mark.length;
+  const g = !!b.date, C = { streak: ['var(--main)', 'var(--on)'], total: ['var(--deep)', '#fff'], extra: ['#ffc24b', '#2b1238'] }[b.fam], n = b.mark.length;
   return `<svg class="medal" viewBox="0 0 100 104" aria-hidden="true"${g ? '' : ' style="opacity:.55"'}><path d="M33 40C16-4 84-4 67 40" fill="none" stroke="${g ? '#e39a1c' : 'var(--mute)'}" stroke-width="${g ? 10 : 5}" stroke-linecap="round"/><circle cx="50" cy="64" r="36" fill="${g ? C[0] : 'var(--soft)'}" stroke="${g ? '#e39a1c' : 'var(--mute)'}" stroke-width="4"/>` +
     (g ? '<path d="M24 60a27 27 0 0 1 17-21" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>' : '') +
     (MARK[b.mark] ? `<path d="${MARK[b.mark]}" fill="none" stroke="${g ? C[1] : 'var(--ink)'}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` : `<text x="50" y="${n > 3 ? 73 : 76}" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="${[0, 38, 38, 30, 25][n]}" fill="${g ? C[1] : 'var(--ink)'}">${b.mark}</text>`) + '</svg>';
@@ -151,7 +151,7 @@ function today() {
   const lvNow = levels(logs(), S, t), top = ['swing', 'squat', 'deadlift', 'row'].filter(k => lvNow[k] >= topRung(k) - .01);
   view.innerHTML = `<div class="hero"><div class="wrap"><div class="bar"><span>${before ? 'Kettlebell 2027' : `Week ${w} of 52`}</span>${sk ? `<button class="flame" data-act="cabinet">${ic('M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-4 2-5 0 2 1 3 2 3 1-3 0-6 2-9')}${sk}-week streak</button>` : ''}${gear}</div>${figureSvg(moves[0].ex, EX[moves[0].ex].name)}</div></div>
   <div class="floor"><div class="wrap"><p class="mute">${when}</p><h1>${s.title}</h1><p>About ${Math.round(s.secs / 60)} minutes. ${s.light ? 'Lighter week, so fewer sets' : esc(s.block)}.</p>
-  ${canRes ? `<button class="go" data-act="continue">Continue where you left off</button><button class="link" style="color:#ffb09c;width:100%;margin:6px 0 0" data-act="forget">Start again instead</button>` : `<button class="go" data-act="start">${label}</button>`}</div></div>
+  ${canRes ? `<button class="go" data-act="continue">Continue where you left off</button><button class="link" style="color:inherit;width:100%;margin:6px 0 0" data-act="forget">Start again instead</button>` : `<button class="go" data-act="start">${label}</button>`}</div></div>
   <div class="wrap"><section><h2>${before ? 'Your first week' : 'This week'}</h2><div class="days">${['A', 'B', 'C'].map((x, j) => `<button class="day" data-act="pick" data-k="${x}" aria-pressed="${x === s.slot}"><small>${fmt(slotDay(w, j), { weekday: 'short', day: 'numeric', month: 'short' })}</small><b>${SLOT_NAME[slotKind(w, x)]}</b><small>${!before && done[x] ? 'Done' : slotDay(w, j) < t && !before ? 'To do' : 'Planned'}</small></button>`).join('')}</div><p class="mute" style="margin-top:8px">Any order, any day. Tap one to see it.</p></section>
   <section><h2>${s.kind === 'test' ? "What you'll measure" : 'In this session'}</h2><ul class="list">${moves.map(m => `<li><button class="mv" data-act="move" data-k="${m.ex}"><span class="tile">${figureSvg(m.ex, '', false)}</span><span class="grow"><b>${m.name}</b><span class="mute">${m.line}</span></span></button>${m.swap ? `<button class="link" data-act="swap" data-k="${m.ex}" aria-label="Swap ${m.name}">Swap</button>` : ''}</li>`).join('')}</ul>
   <p class="mute" style="margin-top:10px">Plus a short warm-up and cool-down.${s.rest ? ` ${s.slot === 'B' ? `Then ${s.rest} s rests in the finisher.` : `Rests are ${s.rest} s.`}` : ''}</p></section>
@@ -204,6 +204,13 @@ function moveSheet(k) {
   openSheet(`${shead(e.name)}<div class="tile">${figureSvg(k, e.name + ' demo')}</div><h3>How to do it</h3><ul>${e.cues.map(c => `<li>${c}</li>`).join('')}</ul><h3>Watch out for</h3><p>${e.avoid}.</p><h3 style="margin-top:12px">Instead of this</h3><p>${e.alt.map(x => EX[x].name).join(' or ')}.</p><button class="btn" style="margin-top:16px" data-act="avoid" data-k="${k}">${a ? 'Allow this move again' : "Don't give me this move"}</button>`);
 }
 
+const SKINS = [['sky', 'Sky', '#9dbfe0', '#14263d'], ['sage', 'Sage', '#b1cba8', '#1b3127'], ['sand', 'Sand', '#e6d2ad', '#3a2a20'], ['lilac', 'Lilac', '#c8b8e6', '#2a1f47'], ['stone', 'Stone', '#cdd2d8', '#20262d'], ['midnight', 'Midnight', '#34507d', '#0e1727'], ['coral', 'Coral', '#ff5c39', '#2b1238']];
+function paintSkin() {
+  const k = SKINS.find(x => x[0] === st().skin) || SKINS.at(-1), e = document.documentElement;
+  if (k[0] === 'coral') delete e.dataset.skin; else e.dataset.skin = k[0];
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', k[2]);
+}
+
 /* ---------- Sheets ---------- */
 let sheetFn = null;
 const shead = t => `<div class="top2"><h2>${t}</h2><button class="icon" data-act="close" aria-label="Close">${ic('M6 6l12 12M18 6L6 18')}</button></div>`;
@@ -212,7 +219,8 @@ const sw = (k, on, l) => `<button class="sw" role="switch" aria-checked="${on}" 
 function settings() {
   const S = st();
   openSheet(`${shead('Settings')}
-  <section style="margin-top:14px"><h3>Training days</h3><p class="mute" id="dayMsg">Pick three.</p><div class="chips" style="margin-top:8px">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button class="chip" data-act="day" data-k="${d}" aria-pressed="${(draft.days || S.days).includes(d)}">${DAYS[d]}</button>`).join('')}</div></section>
+  <section style="margin-top:14px"><h3>Colours</h3><div class="skins" role="radiogroup" aria-label="Colours">${SKINS.map(([k, n, a, b]) => `<button class="skin" role="radio" data-act="skin" data-k="${k}" aria-checked="${S.skin === k}"><i style="background:${a}"></i><i style="background:${b}"></i><span>${n}</span></button>`).join('')}</div></section>
+  <section><h3>Training days</h3><p class="mute" id="dayMsg">Pick three.</p><div class="chips" style="margin-top:8px">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button class="chip" data-act="day" data-k="${d}" aria-pressed="${(draft.days || S.days).includes(d)}">${DAYS[d]}</button>`).join('')}</div></section>
   <section><label>Bell weight, kg<input id="kg" type="number" inputmode="decimal" min="4" max="48" step="0.5" value="${S.kg}"></label></section>
   <div class="row" style="margin-top:12px"><div><b>Seated dumbbell press</b><p class="mute">Swaps some push-ups for your two 5 kg dumbbells. Only if your ceiling allows it.</p></div>${sw('dbpress', S.dbpress, 'Seated dumbbell press')}</div>
   <div class="row"><div><b>Voice cues</b><p class="mute">Uses your phone's voice, or Claude's if it has none.</p><button class="link" style="padding:0" data-act="voicetest">Test the voice</button></div>${sw('voice', S.voice, 'Voice cues')}</div>
@@ -352,7 +360,7 @@ const ACT = {
   day(k, b) { draft.days = toggleIn(draft.days || st().days, +k); b.setAttribute('aria-pressed', draft.days.includes(+k)); const n = draft.days.length; if (n === 3) { setSt({ days: draft.days.sort((a, c) => (a + 6) % 7 - (c + 6) % 7) }); draft.days = null; render(); $('cal').href = calLink(); } $('dayMsg').textContent = n === 3 ? 'Saved.' : n < 3 ? `Pick ${3 - n} more.` : `Take ${n - 3} off to leave three.`; },
   toggle(k, b) { const v = !st()[k]; setSt({ [k]: v }); b.setAttribute('aria-checked', v); if (k === 'remind') { if (canAsk()) ACT.remask(); else $('remst').textContent = remText(); } render(); },
   voicetest() { say('Goblet squat. Ten reps. Sit down between your knees.'); beep(); if (!st().voice) toast('Voice cues are off.'); else if (!tts && !window.speechSynthesis?.getVoices?.().length) toast("No voice available here. You'll still get beeps and on-screen cues."); },
-  cabinet,
+  cabinet, skin(k) { setSt({ skin: k }); render(); document.querySelectorAll('.skin').forEach(x => x.setAttribute('aria-checked', x.dataset.k === k)); },
   async remask() { try { await Notification.requestPermission(); } catch {} await remSync(); render(); if (sheet.open) settings(); else toast(remText()); }, remno() { setSt({ remind: false }); render(); },
   beeptest() { if (!st().beeps) toast('Beeps are off.'); timeUp(); },
   async install() { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; render(); },
@@ -377,7 +385,7 @@ document.addEventListener('change', e => { if (e.target.id === 'kg') { const v =
 sheet.addEventListener('close', () => { document.body.append($('toast')); draft.days = null; });
 
 /* ---------- Drawing loop and start-up ---------- */
-let remT; function render() { clearTimeout(remT); remT = setTimeout(remSync, 800); if (R?.stage === 'finish') return; drawTabs(); ({ today, year, progress, moves: movesTab })[tab](); }
+let remT; function render() { clearTimeout(remT); remT = setTimeout(remSync, 800); paintSkin(); if (R?.stage === 'finish') return; drawTabs(); ({ today, year, progress, moves: movesTab })[tab](); }
 function refresh() { if (R || sheet.open || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; const y = scrollY; render(); scrollTo(0, y); }
 let lastDraw = 0, today0 = now();
 function draw(t) {

@@ -100,7 +100,7 @@ const isLight = w => w % 4 === 0;
 const slotKind = (w, slot) => slot === 'C' && isLight(w) ? 'test' : slot;
 const SLOT_NAME = { A: 'Strength', B: 'Swing intervals', C: 'Full body and core', test: 'Check-in test' };
 
-const DEFAULTS = { kind: 'settings', days: [1, 3, 5], kg: 14, dbpress: false, avoid: [], off: [], voice: true, beeps: true, remind: true, time: '18:00' };
+const DEFAULTS = { kind: 'settings', days: [1, 3, 5], kg: 14, dbpress: false, avoid: [], off: [], voice: true, beeps: true, remind: true, time: '18:00', skin: 'coral' };
 
 // Swap out anything on the avoid list, or that would repeat a move already in the session.
 function resolve(k, st, used) {
