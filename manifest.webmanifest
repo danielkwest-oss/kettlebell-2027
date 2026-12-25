@@ -2,7 +2,7 @@
   "name": "Kettlebell 2027",
   "short_name": "Kettlebell",
   "description": "A year of guided 20-minute kettlebell sessions with one 14 kg bell.",
-  "id": "./",
+  "id": "/kettlebell-2027/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

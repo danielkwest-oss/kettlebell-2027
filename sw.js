@@ -1,5 +1,5 @@
 /* Kettlebell 2027: saves the whole app for offline use. VERSION is written by stamp.js. */
-const VERSION = '2026-12-23-cbe1e96a';
+const VERSION = '2026-12-25-9eabbeaa';
 const CACHE = 'kb27-' + VERSION;
 const FILES = ['./', 'engine.js', 'figure.js', 'app.js', 'fonts.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-192.png', 'badge-96.png', 'maskable-512.png',
   ...[400, 500, 600, 700].map(w => `fonts/barlow-latin-${w}-normal.woff2`), ...[600, 700, 800].map(w => `fonts/barlow-condensed-latin-${w}-normal.woff2`)];
